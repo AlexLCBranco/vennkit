@@ -28,3 +28,13 @@ file, API call and prefetch on the live site counts; local runs cost nothing.
   version, one throwaway create + delete): tens of requests.
 - Check the live `/version.json` at most every 30 s and stop once it shows the
   new version; don't browse the live site when a local run shows the same.
+
+## Deploying (backlogkit BL-74, 2026-12-22)
+
+Vercel allows 100 deployments a day for all the owner's projects together, so its automatic deployments are off for `main`
+(`vercel.json`). The `deploy` workflow (`scripts/deploy.mjs`) starts one per push through a Deploy Hook (secret
+`VERCEL_DEPLOY_HOOK`), unless the push only changed list files (`FEATURE_BACKLOG.md`, `BUILT.md`, `IDEAS.md`, `REPORTS.md`).
+- A push of only list files puts nothing live, so there is no new deployment or commit to wait for after it.
+- A red `deploy` check means that push is not live. By hand: GitHub → Actions → deploy → Run workflow.
+- Never write `[skip ci]` in a commit that changes the app: it skips the `deploy` workflow too.
+- A workflow that pushes to `main` itself (`GITHUB_TOKEN`) starts no other workflow: it must run `scripts/deploy.mjs`.
